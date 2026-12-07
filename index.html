@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flow — Intelligent Productivity</title>
+<script src="js/theme-init.js"></script>
+<link rel="stylesheet" href="css/style.css"><!-- Integrated from Pasted text(3).txt: 3D icon styling -->
+</head>
+<body>
+<div class="app">
+<aside class="sidebar"><div class="brand"><span class="logo">✓</span> <span class="flow-brand-word">Flow</span></div><nav class="nav" id="nav"></nav><div class="sidebar-bottom"><div class="theme-wrap"><button class="theme" id="themeBtn">◐ &nbsp; Appearance</button><div class="theme-menu" id="themeMenu"><div class="theme-menu-title">Appearance</div><button class="theme-option" data-theme="light"><span class="theme-swatch" style="background:#f7f5fb"></span><span>Light</span><span class="theme-check">✓</span></button><button class="theme-option" data-theme="dark"><span class="theme-swatch" style="background:#171918"></span><span>Dark</span><span class="theme-check">✓</span></button><div class="appearance-custom"><label>Manual theme color <input id="customAccent" type="color" value="#7567f2" aria-label="Choose accent color"></label></div><div style="height:8px"></div><button class="theme-option" id="soundStyleBtn"><span class="theme-swatch" style="display:grid;place-items:center;background:var(--surface2)">♪</span><span>Preview sounds</span><span>›</span></button></div></div><div class="command" style="padding:12px 3px">Press <b>⌘/Ctrl + K</b> to add a task</div></div></aside>
+<main class="main"><header class="topbar"><div class="search">⌕ <input id="searchInput" placeholder="Search tasks, projects, notes…" /></div><div class="top-actions"><button class="iconbtn" id="mobileThemeBtn" title="Change appearance" aria-label="Change appearance">◐</button><button class="iconbtn" id="soundTest" title="Test sound" aria-label="Test sound">🔊</button><button class="iconbtn" id="quickFocus" title="Focus">◷</button><button class="iconbtn music-trigger" id="musicBtn" title="Music" aria-label="Music">♫</button><button class="primary" id="addBtn">＋ Add task</button></div></header><div class="workspace"><div class="content" id="content"></div>
+<aside class="right-rail" id="rightRail" aria-label="Productivity dashboard">
+  <section class="rail-card focus-rail">
+    <div class="rail-card-head"><span class="rail-icon">◎</span><b>Focus Mode</b><button class="rail-gear" onclick="setView('focus')" aria-label="Open Focus Mode">⚙</button></div>
+    <div class="focus-orbit" id="railFocusOrbit"><div class="focus-orbit-inner"><strong id="railTimer">25:00</strong><span>Focus Time</span></div></div>
+    <button class="rail-play" id="railPlay" onclick="railToggleFocus()" aria-label="Start or pause focus">▶</button>
+    <div class="rail-presets"><button onclick="railPreset(15)">15m</button><button onclick="railPreset(25)">25m</button><button onclick="railPreset(45)">45m</button><button onclick="railPreset(60)">1h</button><button onclick="railPreset(90)">90m</button><button onclick="railPreset(120)">2h</button></div>
+    <div class="focus-quote"><span>“ Better focus<br>brings better results.</span><span class="quote-leaf">✦</span></div>
+  </section>
+  <section class="rail-card progress-rail"><div class="rail-card-title">Today's Progress</div><div class="progress-summary"><div class="progress-ring" id="todayRing"><div><strong id="todayDone">0/0</strong><small>tasks done</small></div></div><div class="progress-note"><b>⭐ Keep going!</b><div class="progress-track"><span id="todayProgressBar"></span></div><small id="todayProgressText">Every small step counts.</small></div></div></section>
+  <section class="rail-card quick-rail"><div class="rail-card-head"><span class="rail-icon plus-icon">＋</span><b>Quick Add</b></div><div class="quick-buckets"><button class="qb-focus" onclick="openQuickBucket('focus')">◎ Focus</button><button class="qb-scheduled" onclick="openQuickBucket('scheduled')">▣ Scheduled</button><button class="qb-whenever" onclick="openQuickBucket('whenever')">◉ Whenever</button><button class="qb-next" onclick="openQuickBucket('next')">★ Next</button></div></section>
+  <section class="rail-card backup-rail"><div><b>Keep your Flow safe</b><small>Move your tasks between versions of the app.</small></div><div class="backup-actions"><button onclick="exportFlowData()">Export data</button><button onclick="document.getElementById('flowImportFile').click()">Import data</button><input id="flowImportFile" type="file" accept="application/json,.json" hidden onchange="importFlowData(event)"></div></section>
+</div></div></main>
+</div>
+<div class="music-mini" id="musicMini" aria-label="Background music player">
+  <span class="music-mini-note">♫</span><div class="music-mini-info"><b id="musicMiniTitle">No music playing</b><span id="musicMiniState">Choose a track</span></div>
+  <button id="musicMiniPlay" class="music-mini-btn" aria-label="Play or pause music">▶</button>
+  <button id="musicMiniStop" class="music-mini-btn" aria-label="Stop music">■</button>
+  <button id="musicMiniOpen" class="music-mini-btn" aria-label="Open music player">⋯</button>
+</div>
+<nav class="mobile-nav" id="mobileNav"></nav>
+<div class="modal-wrap" id="modal"><div class="modal"><h2 id="modalTitle">Add task</h2><div class="field"><label>Task</label><input id="taskTitle" placeholder="e.g. Finish history project tomorrow at 6pm" autofocus></div><div class="field"><label>Add to</label><select id="taskBucket"><option value="focus">Focus — appears in Focus and its project</option><option value="scheduled">Scheduled — date & time</option><option value="whenever">Whenever — no fixed date</option><option value="next">Next — upcoming date</option></select></div><div class="row"><div class="field"><label>Due date</label><input id="taskDate" type="date"></div><div class="field"><label>Time</label><div class="time-picker" id="timePicker"><select id="taskHour" aria-label="Hour"></select><span>:</span><select id="taskMinute" aria-label="Minute"></select><select id="taskAmPm" aria-label="AM or PM"><option value="AM">AM</option><option value="PM">PM</option></select></div><input id="taskTime" type="hidden"></div></div><div class="row"><div class="field"><label>Project</label><select id="taskProject"></select></div><div class="field"><label>Priority</label><select id="taskPriority"><option value="0">Normal</option><option value="1">Important</option><option value="2">Urgent</option></select></div></div><div class="field"><label>Repeat</label><select id="taskRepeat"><option value="none">Does not repeat</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select><small class="repeat-hint">A new task is created automatically when you complete this one.</small></div><div class="field"><label>Notes</label><textarea id="taskNotes" placeholder="Optional details…"></textarea></div><div class="modal-actions"><button class="secondary" id="cancelBtn">Cancel</button><button class="primary" id="saveBtn">Create task</button></div></div></div>
+
+<div class="modal-wrap music-modal" id="musicModal">
+  <div class="modal">
+    <h2>Mind-relaxing music</h2>
+    <p style="margin-top:-7px">Choose a track. Options 2–5 are reserved for your future MP3s.</p>
+    <div class="music-options">
+      <button class="music-option" data-track="1" onclick="selectMusic(1)"><span class="music-num">1</span><small>Hope to See<br>You Again</small></button>
+      <button class="music-option" data-track="2" onclick="selectMusic(2)"><span class="music-num">2</span><small>Relax<br>Deep</small></button>
+      <button class="music-option" data-track="3" onclick="selectMusic(3)"><span class="music-num">3</span><small>Focus<br>Gentle</small></button>
+      <button class="music-option" data-track="4" onclick="selectMusic(4)"><span class="music-num">4</span><small>Peace<br>Ambient</small></button>
+      <button class="music-option" data-track="5" onclick="selectMusic(5)"><span class="music-num">5</span><small>Sleepy<br>Soft</small></button>
+    </div>
+    <div class="music-player">
+      <p class="music-status" id="musicStatus">Select a track to start.</p>
+      <audio id="musicAudio" preload="metadata"></audio>
+      <div class="music-time-row"><span id="musicCurrent">0:00</span><span id="musicDuration">0:00</span></div>
+      <div class="music-controls">
+        <button class="music-ctl" id="musicBack" title="Back 10 seconds">↶10</button>
+        <button class="music-ctl" id="musicPlay" title="Play/Pause">▶</button>
+        <div class="music-seek-wrap"><input class="music-seek" id="musicSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Music position"></div>
+        <button class="music-ctl" id="musicForward" title="Forward 10 seconds">10↷</button>
+        <button class="music-ctl music-toggle" id="musicMute" title="Mute">🔊</button>
+      </div>
+      <div class="music-extra">
+        <label class="music-volume"><span>Volume</span><input id="musicVolume" type="range" min="0" max="1" value="1" step="0.01" aria-label="Music volume"></label>
+        <button class="music-ctl music-toggle" id="musicLoop" title="Loop track">↻ Loop</button>
+        <select class="music-select" id="musicSpeed" title="Playback speed" aria-label="Playback speed">
+          <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" onclick="stopMusic()">Stop</button>
+      <button class="secondary" onclick="closeMusic()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-wrap appearance-mobile-modal" id="appearanceMobileModal">
+  <div class="modal">
+    <h2>Appearance</h2>
+    <p style="margin-top:-7px">Choose a theme or adjust the accent color.</p>
+    <div class="appearance-mobile-options">
+      <button class="theme-option" data-mobile-theme="light"><span class="theme-swatch" style="background:#f7f5fb"></span><span>Light</span><span class="theme-check">✓</span></button>
+      <button class="theme-option" data-mobile-theme="dark"><span class="theme-swatch" style="background:#171918"></span><span>Dark</span><span class="theme-check">✓</span></button>
+      
+      
+      
+    </div>
+    <div class="appearance-custom"><label>Manual theme color <input id="customAccentMobile" type="color" value="#7567f2" aria-label="Choose accent color"></label></div>
+    <div class="modal-actions"><button class="secondary" onclick="closeAppearance()">Close</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/app.js"></script>
+<script src="js/glass-lighting.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/final-guard.js"></script>
+</body>
+</html>
